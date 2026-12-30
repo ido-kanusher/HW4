@@ -30,4 +30,9 @@ public abstract class myAbstractBattleship extends myAbstractSpaceship {
         }
         return totalMaintenanceCost;
     }
+
+    @Override
+    public String toString() {
+        return super.toString() + "\n\tWeaponArray=" + weapons;
+    }
 }
