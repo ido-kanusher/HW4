@@ -115,7 +115,7 @@ public class StarfleetManager {
 				}
 			}
 		}
-		return sumOfAges / numberOfOfficers;
+		return (float)sumOfAges / numberOfOfficers;
 	}
 
 	/*
@@ -142,6 +142,17 @@ public class StarfleetManager {
 
 	}
 
+	private static class OfficerRankCountComparator implements Comparator<Map.Entry<OfficerRank, Integer>> {
+		@Override
+		public int compare(Map.Entry<OfficerRank, Integer> entry1, Map.Entry<OfficerRank, Integer> entry2) {
+			int countComparison = Integer.compare(entry1.getValue(), entry2.getValue());
+			if (countComparison != 0) {
+				return countComparison;
+			}
+			return entry1.getKey().compareTo(entry2.getKey());
+		}
+	}
+
 	/*
 	 * Returns a List of entries representing ranks and their occurrences.
 	 * Each entry represents a pair composed of an officer rank, and the number of its occurrences among starfleet personnel.
@@ -149,8 +160,18 @@ public class StarfleetManager {
 	 * number of occurrences are sorted ascendingly by rank. Ranks that no officer has are not included.
 	 */
 	public static List<Map.Entry<OfficerRank, Integer>> getOfficerRanksSortedByPopularity(Collection<Spaceship> fleet) {
-		// TODO (Question 9): implement
-		return null;
+		Map<OfficerRank, Integer> rankCounts = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			for (CrewMember crewMember : ship.getCrewMembers()) {
+				if (crewMember instanceof Officer) {
+					Officer officer = (Officer) crewMember;
+					OfficerRank rank = officer.getRank();
+					rankCounts.put(rank, rankCounts.getOrDefault(rank, 0) + 1);
+				}
+			}
+		}
+		List<Map.Entry<OfficerRank, Integer>> rankCountList = new ArrayList<>(rankCounts.entrySet());
+		Collections.sort(rankCountList, new OfficerRankCountComparator());
+		return rankCountList;
 	}
-
 }
